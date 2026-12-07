@@ -19,54 +19,50 @@
 
 \begin{document}
 \begin{abstract}
-Let \(f(n)\) be the least positive integer \(k\) such that, for every
-\(n\)-element set \(A\subseteq\{2,3,\ldots\}\), every interval of \(k\max A\)
-consecutive integers contains pairwise distinct multiples of the members of \(A\).
-We prove \(f(n)\le n^{1/3+o(1)}\), a bound previously announced without a
-published proof. The argument combines a midpoint lemma of Chen and Korsky and
-the Bondarenko--Seip GCD-sum estimate with a residue second-moment bound proved
-here; the finite inequality is formalized in Lean~4. Using results of Green and
-Ruzsa, we also show that \(f(n)=n^{o(1)}\) is equivalent to Bourgain's mild
-arithmetic Kakeya conjecture in its liminf formulation.
+Let \(f(n)\) be the least \(k\ge1\) such that every interval of \(k\max A\)
+consecutive integers contains distinct multiples of any \(n\)-element set
+\(A\subseteq\{2,3,\ldots\}\). We prove the previously announced bound
+\(f(n)\le n^{1/3+o(1)}\) by pairing Chen--Korsky's midpoint argument and
+Bondarenko--Seip's GCD-sum bound with a new residue second-moment estimate,
+and formalize the finite bound in Lean~4. Using Green--Ruzsa, we also show
+that \(f(n)=n^{o(1)}\) is equivalent to Bourgain's mild arithmetic Kakeya
+conjecture (in \(\liminf\) form).
 \end{abstract}
 \maketitle
 
 \section{Introduction}
 
 For \(n\ge1\), let \(f(n)\) be the least positive integer \(k\) such that,
-for every \(A\subseteq\{2,3,\ldots\}\) with \(|A|=n\), every interval of
-\(k\max A\) consecutive integers contains pairwise distinct \(x_a\) with
-\(a\mid x_a\) for \(a\in A\) (Erd\H{o}s Problem 709 \cite{erdos709}).
+for every \(n\)-element set \(A\subseteq\{2,3,\ldots\}\), every interval of
+\(k\max A\) consecutive integers contains distinct \(x_a\) with \(a\mid x_a\)
+for \(a\in A\) (Erd\H{o}s Problem~709 \cite{erdos709}).
 
-\subsection*{Known and announced results}
+\subsection*{Prior and announced results}
 Erd\H{o}s and Sur\'anyi \cite[\S\S10--12]{erdos-suranyi} proved
 \((\log n)^c\ll f(n)\ll n^{1/2}\).
-Let \(F(N)\) be the least interval length guaranteeing distinct multiples
-of \(1,\ldots,N\); reserving one extra point for \(1\) gives
-\(F(N)\le N f(N-1)+1\), transferring lower bounds of van Doorn
-\cite[Theorem~1]{van-doorn} and Chen--Korsky \cite[Theorem~1.3]{chen-korsky}
-to \(f(n)\ge\exp\bigl((\tfrac12\log 2-o(1))\log n/\log\log n\bigr)\),
-which rules out any polylogarithmic upper bound.
-In the other direction, Chen and Korsky \cite[Theorem~1.1]{chen-korsky}
-proved \(F(n)\le n^{4/3+o(1)}\) for the consecutive moduli \(1,\ldots,n\).
+Let \(F(N)\) be the least interval length guaranteeing distinct multiples of
+\(1,\ldots,N\). Chen and Korsky \cite[Theorem~1.1]{chen-korsky} proved
+\(F(n)\le n^{4/3+o(1)}\). Since \(F(N)\le Nf(N-1)+1\) (reserving one point
+for \(1\)), the lower bounds of van Doorn \cite[Theorem~1]{van-doorn} and
+Chen--Korsky \cite[Theorem~1.3]{chen-korsky} give
+\(f(n)\ge\exp\bigl((\tfrac12\log 2-o(1))\log n/\log\log n\bigr)\), ruling out
+polylogarithmic upper bounds.
 
-For general moduli, Sam Korsky reported on the Erd\H{o}s Problems forum on
-14 September 2026 that GPT Astra claimed \(f(n)\le n^{1/3+o(1)}\) by combining
-the midpoint argument of \cite[Lemma~2.1]{chen-korsky}, the GCD-sum estimate
-of Bondarenko and Seip \cite[Theorem~1]{bondarenko-seip}, and an additional
-counting argument \cite{korsky-forum}. The report described the claim as
-unreviewed and included no proof.
+On 14 September 2026, Sam Korsky reported on the Erd\H{o}s Problems forum
+that GPT Astra claimed \(f(n)\le n^{1/3+o(1)}\) from
+\cite[Lemma~2.1]{chen-korsky}, Bondarenko--Seip
+\cite[Theorem~1]{bondarenko-seip}, and an additional counting argument,
+unreviewed and without a posted proof \cite{korsky-forum}.
 
-\subsection*{Contributions of this paper}
-We prove the announced bound. The exponent \(1/3\) and the strategy just
-described are not new here, and we use both cited results as inputs.
-We supply the spectral form of the GCD bound (Lemma~\ref{lem:spectral}) and
-the counting step: a residue second-moment bound that closes on itself by
-Cauchy--Schwarz (Proposition~\ref{prop:energy}). Since the announced counting
-argument was not posted, we cannot say whether ours coincides with it.
+\subsection*{Contributions}
+We prove this bound using the same two published inputs. Our new ingredients
+are the spectral GCD bound (Lemma~\ref{lem:spectral}), the self-closing
+Cauchy--Schwarz residue estimate (Proposition~\ref{prop:energy}) supplying
+the counting step (we cannot know whether it matches the unposted claim),
+and a Lean~4 formalization of the finite inequality.
 
-For each nonempty finite set \(B\subset\mathbb{Z}_{\ge1}\) let
-\(K_B=(\gcd(e,d)/\sqrt{ed})_{e,d\in B}\), and set
+For nonempty finite \(B\subset\mathbb{Z}_{\ge1}\), set
+\(K_B=(\gcd(e,d)/\sqrt{ed})_{e,d\in B}\) and
 \[
  G_n=\sup_{1\le |B|\le n}\frac{1}{|B|}
        \sum_{e,d\in B}(K_B)_{e,d},
@@ -78,28 +74,24 @@ For each nonempty finite set \(B\subset\mathbb{Z}_{\ge1}\) let
 For every \(n\ge1\), \(f(n)\le 2^{10}(n\Lambda_n^2)^{1/3}=n^{1/3+o(1)}\).
 \end{theorem}
 
-We formalize the finite inequality in Lean~4.
-Our second result determines what a subpolynomial bound would entail.
-Let \(F_k(N)\) be the least size of a set of integers containing a \(k\)-term
-arithmetic progression of each step in \(\{1,\ldots,N\}\). Write \(F'_k(N)\)
-for the corresponding minimum with any \(N\) distinct positive integer steps.
+Let \(F_k(N)\) (resp.\ \(F'_k(N)\)) be the least size of an integer set
+containing a \(k\)-term arithmetic progression for every step in
+\(\{1,\ldots,N\}\) (resp.\ for some \(N\) distinct positive steps).
 
 \begin{theorem}\label{thm:kakeya}
-The bound \(f(n)=n^{o(1)}\) holds if and only if for every \(\eta>0\),
+We have \(f(n)=n^{o(1)}\) if and only if for every \(\eta>0\),
 \begin{equation}\label{eq:mild}
  \liminf_{N\to\infty}
  \frac{\log F_{\lceil N^\eta\rceil}(N)}{\log N}\ge1 .
 \end{equation}
 \end{theorem}
 
-The proof relies on Propositions~2.1 and~4.1 of Green and Ruzsa
-\cite{green-ruzsa}; our contribution is to assemble these ingredients into an
-explicit equivalence for Problem~709.
-Green and Ruzsa \cite[(1.1)]{green-ruzsa} print \(\lim\) in the condition
-that Bourgain \cite{bourgain-montgomery,bourgain-distribution} observed
-implies the Kakeya conjecture by slicing. Condition \eqref{eq:mild} uses
-\(\liminf\), requiring an eventual lower bound without assuming that
-the ratio converges.
+Theorem~\ref{thm:kakeya} assembles Propositions~2.1 and~4.1 of Green and
+Ruzsa \cite{green-ruzsa} into an explicit equivalence for Problem~709.
+Bourgain \cite{bourgain-montgomery,bourgain-distribution} observed that
+this condition (printed with \(\lim\) in \cite[(1.1)]{green-ruzsa}) implies
+the Kakeya conjecture by slicing; \eqref{eq:mild} uses \(\liminf\) to avoid
+assuming convergence.
 
 \subsection*{Overview of the proof}
 For consecutive moduli \(1,\ldots,n\), Chen and Korsky's midpoint argument
