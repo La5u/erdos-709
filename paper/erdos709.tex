@@ -1,18 +1,19 @@
-\documentclass[10pt]{amsart}
+\documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[letterpaper,textwidth=6.2in,textheight=8.7in,centering]{geometry}
+\usepackage[letterpaper,margin=1.15in]{geometry}
+\linespread{1.06}
 \usepackage{amssymb}
 \usepackage[hidelinks,pdfusetitle]{hyperref}
 \urlstyle{same}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}[section]
-\newtheorem{estimate}[lemma]{Theorem}
 \newtheorem{proposition}[lemma]{Proposition}
 
-\title{Distinct multiples and arithmetic Kakeya}
+\title{Distinct multiples in intervals and arithmetic Kakeya}
 \author{Lasu Shin}
+\email{lasushin@proton.me}
 \subjclass[2020]{11B25, 11C20, 05D15}
 \keywords{Erd\H{o}s problem 709, distinct multiples, GCD sums, arithmetic Kakeya}
 
@@ -61,7 +62,7 @@ We prove the announced bound. The exponent \(1/3\) and the strategy just
 described are not new here, and we use both cited results as inputs.
 We supply the spectral form of the GCD bound (Lemma~\ref{lem:spectral}) and
 the counting step: a residue second-moment bound that closes on itself by
-Cauchy--Schwarz (Theorem~\ref{thm:energy}). Since the announced counting
+Cauchy--Schwarz (Proposition~\ref{prop:energy}). Since the announced counting
 argument was not posted, we cannot say whether ours coincides with it.
 
 For each nonempty finite set \(B\subset\mathbb{Z}_{\ge1}\) let
@@ -99,6 +100,17 @@ that Bourgain \cite{bourgain-montgomery,bourgain-distribution} observed
 implies the Kakeya conjecture by slicing. Condition \eqref{eq:mild} uses
 \(\liminf\), requiring an eventual lower bound without assuming that
 the ratio converges.
+
+\subsection*{Overview of the proof}
+For consecutive moduli \(1,\ldots,n\), Chen and Korsky's midpoint argument
+\cite[Lemma~2.1]{chen-korsky} controls the residue second moment
+\(\mathcal{E}\) using the pointwise divisor bound \(\tau(t)=n^{o(1)}\).
+For arbitrary \(A\), a nonzero difference \(t\) can have up to \(L\)
+divisors in a dyadic band. We overcome this by restricting to points of
+multiplicity at least \(\alpha L\); Proposition~\ref{prop:energy} then
+bounds \(\mathcal{E}\) via a self-closing Cauchy--Schwarz argument
+controlled by the top eigenvalue \(\Lambda_n\) of the GCD matrix, in which
+every power of \(L\) cancels.
 
 \section{The upper bound}
 
@@ -154,56 +166,61 @@ The residue second moment is
  E=\sum_{x,y\in V}r(x-y).
 \]
 
-\begin{estimate}[Residue second moment]\label{thm:energy}
+\begin{proposition}[Residue second moment]\label{prop:energy}
 For \(V\) as above,
 \[
  E\le\max\{2\alpha^{-1}sM,\,
        8\alpha^{-4/3}s^{4/3}M^{2/3}G^{2/3}\Lambda^{1/3}\}.
 \]
-\end{estimate}
+\end{proposition}
 
 \begin{proof}
-If \(M=0\), then \(E=0\) and we are done. Thus \(sM>0\).
-For \(e\in D\) and \(y\in V\) put \(N_{e,y}=\sum_{x\in P_e\cap V}r(x-y)\).
-Write \(T=\sum_{e,y}N_{e,y}\) and \(S=\sum_{e,y}N_{e,y}^2\).
-The multiplicity of each \(x\in V\) gives \(T\ge\alpha LE\), and
-Cauchy--Schwarz gives \(S\ge T^2/(sM)\).
-If \(E<2sM/\alpha\) the first bound applies. Otherwise \(T\ge2LsM\).
-The terms with equal \(x\) in the expansion of \(S\) contribute at most
-\(LT\le S/2\), since \(r(t)\le L\).
+If \(M=0\), then \(E=0\) and we are done, so assume \(sM>0\).
+For \(e\in D\) and \(y\in V\) put \(N_{e,y}=\sum_{x\in P_e\cap V}r(x-y)\),
+and write \(T=\sum_{e,y}N_{e,y}\) and \(S=\sum_{e,y}N_{e,y}^2\).
+Since each \(x\in V\) lies on at least \(\alpha L\) rows, we have
+\(T\ge\alpha LE\), and Cauchy--Schwarz gives \(S\ge T^2/(sM)\).
+If \(E<2sM/\alpha\) the first bound holds; otherwise \(T\ge2LsM\), and the
+diagonal terms \(x=x'\) in the expansion of \(S\) contribute at most
+\(LT\le S/2\) because \(r(t)\le L\).
 
 For \(t\ne t'\), let \(\mu(t,t')\) count the pairs \((y,e)\) with \(y\in V\)
-and \(y+t,y+t'\in P_e\cap V\). Put \(Q=\sum_{t\ne t'}\mu(t,t')^2\).
-A second application of Cauchy--Schwarz gives
+and \(y+t,y+t'\in P_e\cap V\), and set \(Q=\sum_{t\ne t'}\mu(t,t')^2\).
+By Cauchy--Schwarz and \(\sum_t r(t)^2\le4LsG\),
 \[
  \frac S2\le\sum_{t\ne t'}r(t)r(t')\mu(t,t')
            \le\Big(\sum_t r(t)^2\Big)\sqrt Q\le4LsG\sqrt Q .
 \]
-A term counted by \(Q\) consists of \((y,e),(y',d)\) for the same
-\((t,t')\). Write \(x=y+t,\ x'=y'+t,\ \Delta=t'-t\).
-Then \(\Delta\ne0\), \([e,d]\mid\Delta\), \(|\Delta|<H\), and \(x-y=x'-y'\).
-The tuple is determined by \(e,d,\Delta,x,x',y,y'\).
+
+To bound \(Q\), observe that each counted tuple consists of \((y,e)\) and
+\((y',d)\) sharing \((t,t')\). Putting \(x=y+t\), \(x'=y'+t\), and
+\(\Delta=t'-t\), we have \(\Delta\ne0\), \([e,d]\mid\Delta\),
+\(|\Delta|<H\), and \(x-y=x'-y'\), and the original tuple is uniquely
+recovered from \((e,d,\Delta,x,x',y,y')\).
 Let \(g_e(w)=|\{(x,y)\in P_e\times V:x-y=w\}|\) and
-\(q_e=\sum_w g_e(w)^2\). For each \(e,d,\Delta\), dropping the conditions on
+\(q_e=\sum_w g_e(w)^2\). For fixed \(e,d,\Delta\), dropping the conditions on
 \(x+\Delta,x'+\Delta\) leaves at most \(\sum_w g_e(w)g_d(w)\le\sqrt{q_eq_d}\)
-choices. By \eqref{eq:common} and the spectral bound,
+choices. Summing over \(e,d,\Delta\) via \eqref{eq:common} and the spectral
+bound yields
 \[
  Q\le4L\sum_{e,d}(K_D)_{e,d}\sqrt{q_eq_d}\le4L\Lambda\sum_e q_e.
 \]
-The quantity \(q_e\) counts pairs in \(P_e^2\) and in \(V^2\) with equal
-differences. For each pair \(y,y'\in V\) with \(e\mid y-y'\), at most \(L\)
-pairs in \(P_e^2\) have that difference. Thus \(\sum_e q_e\le L\mathcal{E}\).
-Combining the inequalities for \(S\) and \(Q\) cancels \(L^2\) and gives
+
+Now \(q_e\) counts pairs in \(P_e^2\) and in \(V^2\) with equal differences.
+For each pair \((y,y')\in V^2\) with \(e\mid y-y'\), at most \(L\) pairs in
+\(P_e^2\) realize that difference, so \(\sum_e q_e\le L\mathcal{E}\) and
+hence \(Q\le4L^2\Lambda\mathcal{E}\). Combining the lower and upper bounds
+for \(S\) cancels \(L^2\) and gives
 \[
  \alpha^2 E^2\le16s^2MG(\Lambda\mathcal{E})^{1/2}.
 \]
-Here \(E\ge2sM/\alpha>0\) gives \(\mathcal{E}\le2E\).
+Since \(E\ge2sM/\alpha>0\), we have \(\mathcal{E}=sM+E\le2E\).
 Dividing by \(E^{1/2}\) and raising to the power \(2/3\) proves the claim.
 \end{proof}
 
-The midpoint path argument is due to Chen and Korsky
-\cite[Lemma~2.1]{chen-korsky}. Restricting to rich points and applying
-Theorem~\ref{thm:energy} lets us replace their pointwise divisor bound
+The midpoint path argument below is due to Chen and Korsky
+\cite[Lemma~2.1]{chen-korsky}; restricting to rich points and applying
+Proposition~\ref{prop:energy} replaces their pointwise divisor bound
 \(\kappa\) with GCD-sum bounds.
 
 \begin{proposition}[Midpoint bound]\label{prop:midpoint}
@@ -212,45 +229,45 @@ If \(s\ge1\), \(|U|\le s\), and \(L\ge64G\), then
 \end{proposition}
 
 \begin{proof}
-Take \(\alpha=2^{-8}\).
-The total number of incidences outside \(V\) is at most \(sL/256\).
-Discard rows with more than \(L/32\) points outside \(V\). At most \(s/8\)
-rows are discarded, and the retained incidences in \(V\) number at least
-\(3sL/4\). Since \(|V|\le s\), Cauchy--Schwarz counts at least
-\(9sL^2/16-sL\) triples \((d,e,u)\) with \(d\ne e\) retained and
-\(u\in P_d\cap P_e\cap V\). For \([d,e]\le H\), the number of common
-multiples in \(J\) is at most \(2H/[d,e]\). By the same estimate as in
-\eqref{eq:common}, these pairs contribute at most \(4LsG\) triples.
-Every remaining ordered pair has a unique \(u\). Since \(L\ge64G\) and
-\(G\ge1\), their number \(p\) is at least
-\((9/16-1/64-1/16)sL^2=(31/64)sL^2\ge sL^2/4\).
+Take \(\alpha=2^{-8}\). The total number of incidences outside \(V\) is at
+most \(sL/256\). Discard all rows with more than \(L/32\) points outside
+\(V\); at most \(s/8\) rows are discarded, leaving at least \(3sL/4\)
+retained incidences in \(V\). Since \(|V|\le s\), Cauchy--Schwarz counts at
+least \(9sL^2/16-sL\) triples \((d,e,u)\) with \(d\ne e\) retained and
+\(u\in P_d\cap P_e\cap V\).
+
+Pairs with \([d,e]\le H\) share at most \(2H/[d,e]\) multiples in \(J\),
+contributing at most \(4LsG\) triples by the estimate in \eqref{eq:common}.
+Every remaining ordered pair \((d,e)\) has a unique intersection \(u\in V\).
+Since \(L\ge64G\) and \(G\ge1\), the number \(p\) of remaining pairs
+satisfies \(p\ge(9/16-1/64-1/16)sL^2=(31/64)sL^2\ge sL^2/4\).
 
 For each remaining \((d,e)\), at least \(L/4\) nonzero steps \(t\) satisfy
-\(u+t,u+2t\in P_e\). Indeed, at index \(i\) of a row indexed from \(0\) to
-\(L-1\), the \(\lfloor i/2\rfloor+\lfloor(L-1-i)/2\rfloor\) steps are all
-divisible by \(e\), and their count is at least \((L-3)/2\ge L/4\) since
-\(L\ge64\). Each point outside \(V\) spoils at most two steps, leaving
-at least \(L/8\) with both points in \(V\).
-For each \(d\), let \(D_d\) consist of the remaining partners \(e\).
-A pair \((d,t)\) occurs at most \(r_{D_d}(t)=|\{e\in D_d:e\mid t\}|\)
-times. By \eqref{eq:common}, the sum of these squared bounds over \(d\) and
-\(0<|t|<H\) is at most \(4LG\sum_d |D_d|=4LGp\).
-Hence the number \(m\) of distinct pairs \((d,t)\) is at least
+\(u+t,u+2t\in P_e\): if \(u\) has index \(i\in\{0,\ldots,L-1\}\) in \(P_e\),
+there are \(\lfloor i/2\rfloor+\lfloor(L-1-i)/2\rfloor\ge(L-3)/2\ge L/4\)
+such steps (using \(L\ge64\)), all divisible by \(e\). Each point of
+\(P_e\setminus V\) spoils at most two steps, leaving at least \(L/8\) with
+\(u+t,u+2t\in V\). Letting \(D_d\) be the set of remaining partners \(e\)
+for \(d\), each pair \((d,t)\) occurs at most
+\(r_{D_d}(t)=|\{e\in D_d:e\mid t\}|\) times. By \eqref{eq:common},
+\(\sum_{d,t}r_{D_d}(t)^2\le4LG\sum_d|D_d|=4LGp\), so the number \(m\) of
+distinct pairs \((d,t)\) satisfies
 \[
  m\ge \frac{(pL/8)^2}{4LGp}
    =\frac{pL}{256G}\ge\frac{sL^3}{1024G}.
 \]
-For each \((d,t)\), choose a witnessing triple \(u,u+t,u+2t\).
-The map to \((d,x,w)=(d,u+t,u+2t)\) is injective since \(t=w-x\).
-Moreover \(x,w\in V\) and \(d\mid 2x-w\). Doubling modulo \(d\) is
-at most two-to-one, so Cauchy--Schwarz gives
+
+Finally, choose one witnessing triple \(u,u+t,u+2t\) per \((d,t)\). The map
+\((d,t)\mapsto(d,x,w)=(d,u+t,u+2t)\) is injective since \(t=w-x\), with
+\(x,w\in V\) and \(d\mid 2x-w\). Because doubling modulo \(d\) is at most
+two-to-one, Cauchy--Schwarz gives
 \[
  m\le\sum_{d,c}m_d(c)m_d(2c)\le\sqrt2\,\mathcal{E}.
 \]
-With \(M\le s,\ G\le\Lambda,\ \Lambda\ge1\), Theorem~\ref{thm:energy}
-gives \(\mathcal{E}\le (1+\max\{2^9,8\cdot2^{32/3}\})s^2\Lambda
-\le2^{14}s^2\Lambda\).
-Comparing the two bounds for \(m\) proves the proposition.
+With \(M\le s\), \(G\le\Lambda\), and \(\Lambda\ge1\),
+Proposition~\ref{prop:energy} yields
+\(\mathcal{E}\le(1+\max\{2^9,8\cdot2^{32/3}\})s^2\Lambda\le2^{14}s^2\Lambda\).
+Comparing the two bounds for \(m\) finishes the proof.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:upper}]
@@ -337,24 +354,24 @@ This yields \(K<2k\,s^{\delta/4}\le4n^{\delta/2}\), a contradiction for
 large \(n\). Hence \(f(n)\le\lceil n^\delta\rceil\) eventually for every
 \(0<\delta<1\), which proves Theorem~\ref{thm:kakeya}.
 
-\section{Lean formalization}
+\section{Formalization}
 
-The Lean~4 (v4.36.0) file \texttt{lean/Erdos709.lean} formalizes the finite
-matching bound of Theorem~\ref{thm:upper} assuming an upper bound \(G\) on the
-normalized GCD sums, using the explicit majorant
-\(G(1+2\sqrt{\lceil\log_4 n\rceil})^2\) from Lemma~\ref{lem:spectral} (with
-internal constants \(2\) and \(p\ge\tfrac38 sL^2\) in place of \(\sqrt2\) and
-\(sL^2/4\), giving the same \(2^{24}\sqrt2\) in
-Proposition~\ref{prop:midpoint}). It compiles with zero \texttt{sorry} and
-standard axioms only (\texttt{propext}, \texttt{Classical.choice},
-\texttt{Quot.sound}). Outside its scope are the Bondarenko--Seip asymptotic,
-the true \(\Lambda_n\), the defined function \(f(n)\), general \(\alpha,M\) in
-Theorem~\ref{thm:energy}, and Theorem~\ref{thm:kakeya}.
+A Lean~4 (v4.36.0) formalization of the finite matching bound in
+Theorem~\ref{thm:upper} is available at
+\url{https://github.com/La5u/erdos-709} (in \texttt{lean/Erdos709.lean}).
+Assuming an upper bound \(G\) on the normalized GCD sums, it verifies the
+matching multiplier in terms of the explicit spectral majorant
+\(G(1+2\sqrt{\lceil\log_4 n\rceil})^2\) from Lemma~\ref{lem:spectral}
+(using internal constants \(2\) and \(p\ge\tfrac38 sL^2\) in place of
+\(\sqrt2\) and \(sL^2/4\), giving the same bound \(2^{24}\sqrt2\) in
+Proposition~\ref{prop:midpoint}). The Bondarenko--Seip asymptotic, the
+true spectral norm \(\Lambda_n\), the general form of
+Proposition~\ref{prop:energy}, and Theorem~\ref{thm:kakeya} are not
+formalized.
 
-\section*{Acknowledgment}
-AI tools, including OpenAI Codex and Anthropic Claude, assisted with
-mathematical exploration, proof development, the Lean formalization,
-and preparation of the manuscript.
+\section*{Acknowledgments}
+AI tools (OpenAI Codex and Anthropic Claude) were used in exploring the
+proofs, writing the Lean~4 formalization, and preparing the manuscript.
 
 \begin{thebibliography}{9}
 
