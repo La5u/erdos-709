@@ -1,0 +1,388 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,textwidth=6.2in,textheight=8.7in,centering]{geometry}
+\usepackage{amssymb}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\urlstyle{same}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{estimate}[lemma]{Theorem}
+\newtheorem{proposition}[lemma]{Proposition}
+
+\title{Distinct multiples and arithmetic Kakeya}
+\author{Lasu Shin}
+\subjclass[2020]{11B25, 11C20, 05D15}
+\keywords{Erd\H{o}s problem 709, distinct multiples, GCD sums, arithmetic Kakeya}
+
+\begin{document}
+\begin{abstract}
+Let \(f(n)\) be the least positive integer \(k\) such that, for every
+\(n\)-element set \(A\subseteq\{2,3,\ldots\}\), every interval of \(k\max A\)
+consecutive integers contains pairwise distinct multiples of the members of \(A\).
+We prove \(f(n)\le n^{1/3+o(1)}\) using a residue second moment controlled by a
+GCD matrix. We also show that \(f(n)=n^{o(1)}\) is equivalent to Bourgain's
+mild arithmetic Kakeya conjecture in its liminf formulation.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+For \(n\ge1\), let \(f(n)\) be the least positive integer \(k\) such that,
+for every \(A\subseteq\{2,3,\ldots\}\) with \(|A|=n\), every interval of
+\(k\max A\) consecutive integers contains pairwise distinct \(x_a\) with
+\(a\mid x_a\) for \(a\in A\) (Erd\H{o}s Problem 709 \cite{erdos709}).
+Erd\H{o}s and Sur\'anyi \cite[\S\S10--12]{erdos-suranyi} proved
+\((\log n)^c\ll f(n)\ll n^{1/2}\).
+Let \(F(N)\) be the least interval length guaranteeing distinct multiples
+of \(1,\ldots,N\); reserving one extra point for \(1\) gives
+\(F(N)\le N f(N-1)+1\), transferring lower bounds of van Doorn
+\cite[Theorem~1]{van-doorn} and Chen--Korsky \cite[Theorem~1.3]{chen-korsky}
+to \(f(n)\ge\exp\bigl((\tfrac12\log 2-o(1))\log n/\log\log n\bigr)\),
+which rules out any polylogarithmic upper bound.
+
+For the consecutive moduli \(1,\ldots,n\), Chen and Korsky
+\cite[Theorem~1.1]{chen-korsky} proved \(F(n)\le n^{4/3+o(1)}\).
+On 14 September 2026, Sam Korsky reported on the Erd\H{o}s Problems forum
+that GPT Astra claimed \(f(n)\le n^{1/3+o(1)}\) by combining their
+Lemma~2.1 with the Bondarenko--Seip GCD-sum estimate and an additional
+counting argument \cite{korsky-forum,bondarenko-seip}, describing it as
+unreviewed and posting no proof. Here we give a short, self-contained proof
+of \(f(n)\le n^{1/3+o(1)}\) (with a Lean~4 formalization of the finite
+bound) and show that \(f(n)=n^{o(1)}\) is equivalent to Bourgain's mild
+arithmetic Kakeya conjecture.
+
+For each nonempty finite set \(B\subset\mathbb{Z}_{\ge1}\) let
+\(K_B=(\gcd(e,d)/\sqrt{ed})_{e,d\in B}\), and set
+\[
+ G_n=\sup_{1\le |B|\le n}\frac{1}{|B|}
+       \sum_{e,d\in B}(K_B)_{e,d},
+ \qquad
+ \Lambda_n=\sup_{1\le |B|\le n}\lambda_{\max}(K_B).
+\]
+
+\begin{theorem}\label{thm:upper}
+For every \(n\ge1\), \(f(n)\le 2^{10}(n\Lambda_n^2)^{1/3}=n^{1/3+o(1)}\).
+\end{theorem}
+
+Let \(F_k(N)\) be the least size of a set of integers containing a \(k\)-term
+arithmetic progression of each step in \(\{1,\ldots,N\}\). Write \(F'_k(N)\)
+for the corresponding minimum with any \(N\) distinct positive integer steps.
+
+\begin{theorem}\label{thm:kakeya}
+The bound \(f(n)=n^{o(1)}\) holds if and only if for every \(\eta>0\),
+\begin{equation}\label{eq:mild}
+ \liminf_{N\to\infty}
+ \frac{\log F_{\lceil N^\eta\rceil}(N)}{\log N}\ge1 .
+\end{equation}
+\end{theorem}
+
+Green and Ruzsa \cite[(1.1)]{green-ruzsa} print \(\lim\) in the condition
+that Bourgain \cite{bourgain-montgomery,bourgain-distribution} observed
+implies the Kakeya conjecture by slicing. Condition \eqref{eq:mild} uses
+\(\liminf\), requiring an eventual lower bound without assuming that
+the ratio converges.
+
+\section{The upper bound}
+
+\begin{lemma}[Spectral GCD bound]\label{lem:spectral}
+If \(I=\lceil\log_4 n\rceil\), then
+\(\Lambda_n\le G_n(1+2\sqrt I)^2\).
+Consequently \(\Lambda_n=\exp(O(\sqrt{\log n\,\log\log\log n/\log\log n}))\)
+as \(n\to\infty\).
+\end{lemma}
+
+\begin{proof}
+The identity \(\gcd(e,d)=\sum_{a\mid e,\,a\mid d}\varphi(a)\), with
+\(\varphi\) Euler's totient, makes \(K_B\) a Gram matrix.
+The constant test vector and the row-sum bound give \(1\le G_n\le\Lambda_n\le n\).
+Since the entries are nonnegative, taking absolute values in the Rayleigh
+quotient gives a nonnegative unit maximizer \(v\).
+Let \(v_i\) be its restriction to \(B_i=\{e:2^{-i-1}<v(e)\le2^{-i}\}\)
+for \(0\le i<I\), and \(v_*\) its restriction to the remaining coordinates.
+For \(\|w\|_{K_B}^2=w^{\mathsf T}K_Bw\) we have
+\[
+ \|v_i\|_{K_B}^2\le 4^{-i}G_n|B_i|\le4G_n\|v_i\|_2^2,\qquad
+ \|v_*\|_{K_B}^2\le 4^{-I}G_n n\le G_n .
+\]
+The triangle inequality for this seminorm and
+\(\sum_{i<I}\|v_i\|_2\le\sqrt I\) prove the first claim.
+The normalized GCD sum bound of Bondarenko and Seip
+\cite[Theorem~1]{bondarenko-seip} gives the stated exponential estimate for
+\(G_n\), since the exponent is eventually increasing with \(|B|\).
+The factor \((1+2\sqrt I)^2\) is absorbed into that estimate.
+\end{proof}
+
+Fix positive integers \(L,R\), a set \(D\subset(R/2,R]\) of \(s\le n\)
+positive integers, and an interval \(J\) of \(H=LR\) consecutive integers.
+For \(e\in D\), let \(P_e\) consist of the first \(L\) multiples of \(e\) in
+\(J\), which exist because \(e\le R\). Set \(U=\bigcup_{e\in D}P_e\) and
+\(b(x)=|\{e:x\in P_e\}|\). Write \(G=G_n\), \(\Lambda=\Lambda_n\), and
+\([e,d]=\operatorname{lcm}(e,d)\). For \(0<|t|<H\) let
+\(r(t)=|\{e\in D:e\mid t\}|\), and set \(r(t)=0\) elsewhere.
+The integers \(|t|/e\) counted by \(r(t)\) lie in
+\([|t|/R,2|t|/R)\), of length less than \(L\), so \(r(t)\le L\).
+For \(e,d\in D\),
+\begin{equation}\label{eq:common}
+ \#\{t:0<|t|<H,\ [e,d]\mid t\}
+ \le \frac{2H}{[e,d]}\le 4L(K_D)_{e,d}.
+\end{equation}
+In particular \(\sum_t r(t)^2\le4LsG\), by summing over \(e,d\).
+
+For \(0<\alpha\le1\) set \(V=\{x\in U:b(x)\ge\alpha L\}\) and \(M=|V|\).
+For \(d\in D\) write \(m_d(c)=|\{x\in V:x\equiv c\bmod d\}|\).
+The residue second moment is
+\[
+ \mathcal{E}=\sum_{d\in D}\sum_{c\bmod d}m_d(c)^2=sM+E,\qquad
+ E=\sum_{x,y\in V}r(x-y).
+\]
+
+\begin{estimate}[Residue second moment]\label{thm:energy}
+For \(V\) as above,
+\[
+ E\le\max\{2\alpha^{-1}sM,\,
+       8\alpha^{-4/3}s^{4/3}M^{2/3}G^{2/3}\Lambda^{1/3}\}.
+\]
+\end{estimate}
+
+\begin{proof}
+If \(M=0\), then \(E=0\) and we are done. Thus \(sM>0\).
+For \(e\in D\) and \(y\in V\) put \(N_{e,y}=\sum_{x\in P_e\cap V}r(x-y)\).
+Write \(T=\sum_{e,y}N_{e,y}\) and \(S=\sum_{e,y}N_{e,y}^2\).
+The multiplicity of each \(x\in V\) gives \(T\ge\alpha LE\), and
+Cauchy--Schwarz gives \(S\ge T^2/(sM)\).
+If \(E<2sM/\alpha\) the first bound applies. Otherwise \(T\ge2LsM\).
+The terms with equal \(x\) in the expansion of \(S\) contribute at most
+\(LT\le S/2\), since \(r(t)\le L\).
+
+For \(t\ne t'\), let \(\mu(t,t')\) count the pairs \((y,e)\) with \(y\in V\)
+and \(y+t,y+t'\in P_e\cap V\). Put \(Q=\sum_{t\ne t'}\mu(t,t')^2\).
+A second application of Cauchy--Schwarz gives
+\[
+ \frac S2\le\sum_{t\ne t'}r(t)r(t')\mu(t,t')
+           \le\Big(\sum_t r(t)^2\Big)\sqrt Q\le4LsG\sqrt Q .
+\]
+A term counted by \(Q\) consists of \((y,e),(y',d)\) for the same
+\((t,t')\). Write \(x=y+t,\ x'=y'+t,\ \Delta=t'-t\).
+Then \(\Delta\ne0\), \([e,d]\mid\Delta\), \(|\Delta|<H\), and \(x-y=x'-y'\).
+The tuple is determined by \(e,d,\Delta,x,x',y,y'\).
+Let \(g_e(w)=|\{(x,y)\in P_e\times V:x-y=w\}|\) and
+\(q_e=\sum_w g_e(w)^2\). For each \(e,d,\Delta\), dropping the conditions on
+\(x+\Delta,x'+\Delta\) leaves at most \(\sum_w g_e(w)g_d(w)\le\sqrt{q_eq_d}\)
+choices. By \eqref{eq:common} and the spectral bound,
+\[
+ Q\le4L\sum_{e,d}(K_D)_{e,d}\sqrt{q_eq_d}\le4L\Lambda\sum_e q_e.
+\]
+The quantity \(q_e\) counts pairs in \(P_e^2\) and in \(V^2\) with equal
+differences. For each pair \(y,y'\in V\) with \(e\mid y-y'\), at most \(L\)
+pairs in \(P_e^2\) have that difference. Thus \(\sum_e q_e\le L\mathcal{E}\).
+Combining the inequalities for \(S\) and \(Q\) cancels \(L^2\) and gives
+\[
+ \alpha^2 E^2\le16s^2MG(\Lambda\mathcal{E})^{1/2}.
+\]
+Here \(E\ge2sM/\alpha>0\) gives \(\mathcal{E}\le2E\).
+Dividing by \(E^{1/2}\) and raising to the power \(2/3\) proves the claim.
+\end{proof}
+
+The midpoint path argument is due to Chen and Korsky
+\cite[Lemma~2.1]{chen-korsky}. Restricting to rich points and applying
+Theorem~\ref{thm:energy} lets us replace their pointwise divisor bound
+\(\kappa\) with GCD-sum bounds.
+
+\begin{proposition}[Midpoint bound]\label{prop:midpoint}
+If \(s\ge1\), \(|U|\le s\), and \(L\ge64G\), then
+\(L^3\le 2^{24}\sqrt2\,sG\Lambda\).
+\end{proposition}
+
+\begin{proof}
+Take \(\alpha=2^{-8}\).
+The total number of incidences outside \(V\) is at most \(sL/256\).
+Discard rows with more than \(L/32\) points outside \(V\). At most \(s/8\)
+rows are discarded, and the retained incidences in \(V\) number at least
+\(3sL/4\). Since \(|V|\le s\), Cauchy--Schwarz counts at least
+\(9sL^2/16-sL\) triples \((d,e,u)\) with \(d\ne e\) retained and
+\(u\in P_d\cap P_e\cap V\). For \([d,e]\le H\), the number of common
+multiples in \(J\) is at most \(2H/[d,e]\). By the same estimate as in
+\eqref{eq:common}, these pairs contribute at most \(4LsG\) triples.
+Every remaining ordered pair has a unique \(u\). Since \(L\ge64G\) and
+\(G\ge1\), their number \(p\) is at least
+\((9/16-1/64-1/16)sL^2=(31/64)sL^2\ge sL^2/4\).
+
+For each remaining \((d,e)\), at least \(L/4\) nonzero steps \(t\) satisfy
+\(u+t,u+2t\in P_e\). Indeed, at index \(i\) of a row indexed from \(0\) to
+\(L-1\), the \(\lfloor i/2\rfloor+\lfloor(L-1-i)/2\rfloor\) steps are all
+divisible by \(e\), and their count is at least \((L-3)/2\ge L/4\) since
+\(L\ge64\). Each point outside \(V\) spoils at most two steps, leaving
+at least \(L/8\) with both points in \(V\).
+For each \(d\), let \(D_d\) consist of the remaining partners \(e\).
+A pair \((d,t)\) occurs at most \(r_{D_d}(t)=|\{e\in D_d:e\mid t\}|\)
+times. By \eqref{eq:common}, the sum of these squared bounds over \(d\) and
+\(0<|t|<H\) is at most \(4LG\sum_d |D_d|=4LGp\).
+Hence the number \(m\) of distinct pairs \((d,t)\) is at least
+\[
+ m\ge \frac{(pL/8)^2}{4LGp}
+   =\frac{pL}{256G}\ge\frac{sL^3}{1024G}.
+\]
+For each \((d,t)\), choose a witnessing triple \(u,u+t,u+2t\).
+The map to \((d,x,w)=(d,u+t,u+2t)\) is injective since \(t=w-x\).
+Moreover \(x,w\in V\) and \(d\mid 2x-w\). Doubling modulo \(d\) is
+at most two-to-one, so Cauchy--Schwarz gives
+\[
+ m\le\sum_{d,c}m_d(c)m_d(2c)\le\sqrt2\,\mathcal{E}.
+\]
+With \(M\le s,\ G\le\Lambda,\ \Lambda\ge1\), Theorem~\ref{thm:energy}
+gives \(\mathcal{E}\le (1+\max\{2^9,8\cdot2^{32/3}\})s^2\Lambda
+\le2^{14}s^2\Lambda\).
+Comparing the two bounds for \(m\) proves the proposition.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+Let \(Z=(n\Lambda^2)^{1/3}\) and \(L=\lceil384Z\rceil\).
+Then \(Z\ge\Lambda\ge G\), since \(\Lambda\le n\).
+Thus \(L\ge64G\) and \(L^3>2^{24}\sqrt2\,sG\Lambda\) for all \(s\le n\).
+For \(R_j=\lfloor\max A/2^j\rfloor\), split \(A\) into the bands
+\(A\cap(R_{j+1},R_j]\). Each lies in \((R_j/2,R_j]\) on the integers.
+Allocate disjoint blocks of \(LR_j\) consecutive integers to the nonempty
+bands. These fit in any interval of \(2L\max A\) consecutive integers since
+\(\sum_jR_j\le2\max A\). By Proposition~\ref{prop:midpoint}, each nonempty
+subfamily of a band has more points in its row union than members.
+Hall's marriage theorem gives distinct representatives in each block.
+The disjoint blocks combine to give \(f(n)\le2L\le2^{10}Z\), using \(Z\ge1\).
+Lemma~\ref{lem:spectral} gives the asymptotic estimate.
+\end{proof}
+
+\section{Equivalence with mild arithmetic Kakeya}
+
+\subsection*{Embedding the progression layers}
+We use the affine change of steps and Chinese remainder theorem embedding
+of Green and Ruzsa \cite[Proposition~4.1]{green-ruzsa}, with an elementary
+construction of pairwise coprime moduli in place of their Green--Tao primes.
+
+Consider \(N\) progressions \(u_i+jt_i\), \(0\le j<k\), with distinct steps,
+and let \(Y_j=\{u_i+jt_i:1\le i\le N\}\). Subtract the smallest start and
+smallest step to obtain starts \(b_i\in[0,A_0]\) and steps \(h_i\in[0,T_0]\)
+with \(\max_i h_i=T_0\). This translates each layer by a common amount.
+Take \(q\ge1\) divisible by \(1,\ldots,T_0\), and choose
+\[
+ B\equiv1\bmod q,\qquad B>q(kT_0+1+A_0+(k-1)T_0)+2.
+\]
+Set \(d_i=B+qh_i\), \(R=B+qT_0=\max_i d_i\), and
+\(r_i=q(kT_0+1+b_i)\). The moduli \(d_i\ge2\) are pairwise coprime. A common
+prime of \(d_i,d_{i'}\) would divide \(q(h_i-h_{i'})\), hence \(q\), whereas
+\(d_i\equiv1\bmod q\). The Chinese remainder theorem yields an integer
+\(X\) with \(X\equiv-r_i\bmod d_i\) for every \(i\).
+
+In \([X,X+kR)\) the multiples of \(d_i\) are exactly
+\[
+ X+jB+q(kT_0+1+b_i+jh_i),\qquad 0\le j<k.
+\]
+Indeed \(0<r_i<B\le d_i\) excludes a preceding multiple. The displayed
+offset for index \(j\) belongs to \([jB,(j+1)B)\), and the next offset
+\(r_i+kd_i\) exceeds \(kR\). Thus the union has exactly
+\(\sum_{j<k}|Y_j|\) points. Take \(k=f(N)\) and truncate any \(\ell\)-term
+progressions with \(\ell\ge k\) in a set \(S\) to their first \(k\) terms.
+Matching in the embedded interval forces \(N\le\sum_{j<k}|Y_j|\le k|S|\).
+Therefore \(F'_\ell(N)\ge N/f(N)\) for \(\ell\ge f(N)\).
+If \(f(N)=N^{o(1)}\), this proves \eqref{eq:mild} by taking
+\(\ell=\lceil N^\eta\rceil\) and using \(F_\ell(N)\ge F'_\ell(N)\).
+
+\subsection*{From progression bounds to matching}
+By Green and Ruzsa \cite[Proposition~2.1]{green-ruzsa},
+\begin{equation}\label{eq:comparison}
+ F_k(N)\ll k^3\log(2N)\,F'_k(N)
+\end{equation}
+with an absolute constant (their printed floor-correction set has reversed signs;
+using \(\{-(k-1),\ldots,0\}+N\{0,\ldots,k-1\}\) in place of their sign convention
+makes the proof exact). Assume \eqref{eq:mild}. Given \(\eta,\epsilon>0\), choose
+\(0<\lambda<\min(\eta,\epsilon/6)\) and \(k=\lceil N^\lambda\rceil\).
+Then \(F_k(N)\ge N^{1-\epsilon/2}\) eventually. By \eqref{eq:comparison}
+and monotonicity in progression length,
+\begin{equation}\label{eq:arbitrary}
+ F'_{\lceil N^\eta\rceil}(N)\ge N^{1-\epsilon}
+ \qquad\text{for all sufficiently large }N.
+\end{equation}
+
+Fix \(0<\delta<1\) and set \(K=\lceil n^\delta\rceil\).
+Suppose a set of \(n\) moduli of maximum \(R\) fails to match in \(KR\)
+consecutive integers. By Hall's theorem some subfamily of \(s\) moduli has
+a union \(U\) of multiples with \(|U|<s\). Each modulus contributes at
+least \(K\) points, so \(s>K\). Put \(k=\lceil s^{\delta/4}\rceil\).
+For large \(n\), \(K\ge2k\) because \(s\le n\), and the interval contains
+\(\lfloor K/k\rfloor\) disjoint blocks of \(kR\) consecutive integers.
+Each block contains a \(k\)-term progression of consecutive multiples
+for each of the \(s\) steps. By \eqref{eq:arbitrary} with
+\(\eta=\epsilon=\delta/4\),
+\[
+ s>|U|\ge \lfloor K/k\rfloor F'_k(s)
+      \ge \frac{K}{2k}s^{1-\delta/4}.
+\]
+This yields \(K<2k\,s^{\delta/4}\le4n^{\delta/2}\), a contradiction for
+large \(n\). Hence \(f(n)\le\lceil n^\delta\rceil\) eventually for every
+\(0<\delta<1\), which proves Theorem~\ref{thm:kakeya}.
+
+\section{Lean formalization}
+
+The Lean~4 (v4.36.0) file \texttt{lean/Erdos709.lean} formalizes the finite
+matching bound of Theorem~\ref{thm:upper} assuming an upper bound \(G\) on the
+normalized GCD sums, using the explicit majorant
+\(G(1+2\sqrt{\lceil\log_4 n\rceil})^2\) from Lemma~\ref{lem:spectral} (with
+internal constants \(2\) and \(p\ge\tfrac38 sL^2\) in place of \(\sqrt2\) and
+\(sL^2/4\), giving the same \(2^{24}\sqrt2\) in
+Proposition~\ref{prop:midpoint}). It compiles with zero \texttt{sorry} and
+standard axioms only (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}). Outside its scope are the Bondarenko--Seip asymptotic,
+the true \(\Lambda_n\), the defined function \(f(n)\), general \(\alpha,M\) in
+Theorem~\ref{thm:energy}, and Theorem~\ref{thm:kakeya}.
+
+\section*{Acknowledgment}
+AI tools, including OpenAI Codex and Anthropic Claude, assisted with
+mathematical exploration, proof development, the Lean formalization,
+and preparation of the manuscript.
+
+\begin{thebibliography}{9}
+
+\bibitem{bondarenko-seip}
+A.~Bondarenko and K.~Seip, \emph{GCD sums and complete sets of square-free
+numbers}, Bull. Lond. Math. Soc. \textbf{47} (2015), 29--41.
+\href{https://arxiv.org/abs/1402.0249}{arXiv:1402.0249}.
+
+\bibitem{bourgain-montgomery}
+J.~Bourgain, \emph{Remarks on Montgomery's conjectures on Dirichlet sums},
+in Geometric Aspects of Functional Analysis (1989--90), Lecture Notes
+in Math. \textbf{1469}, Springer, Berlin, 1991, 153--165.
+
+\bibitem{bourgain-distribution}
+J.~Bourgain, \emph{On the distribution of Dirichlet sums},
+J. Anal. Math. \textbf{60} (1993), 21--32.
+
+\bibitem{chen-korsky}
+K.~Chen and S.~Korsky, \emph{Improved bounds for distinct multiples in
+intervals}, preprint (2026).
+\href{https://arxiv.org/abs/2607.26450v2}{arXiv:2607.26450v2}.
+
+\bibitem{erdos-suranyi}
+P.~Erd\H{o}s and J.~Sur\'anyi, \emph{Megjegyz\'esek egy versenyfeladathoz},
+Mat. Lapok \textbf{10} (1959), 39--48.
+\href{https://users.renyi.hu/~p_erdos/1959-07.pdf}{Digitized original}.
+
+\bibitem{green-ruzsa}
+B.~Green and I.~Z.~Ruzsa, \emph{On the arithmetic Kakeya conjecture of
+Katz and Tao}, Period. Math. Hungar. \textbf{78} (2019), 135--151.
+\href{https://arxiv.org/abs/1712.02108}{arXiv:1712.02108}.
+
+\bibitem{erdos709}
+T.~Bloom (ed.), \emph{Erd\H{o}s Problems, Problem 709}.
+\url{https://www.erdosproblems.com/709}.
+
+\bibitem{korsky-forum}
+S.~Korsky, comment on Erd\H{o}s Problem 709, 14 September 2026.
+\url{https://www.erdosproblems.com/forum/thread/709}.
+
+\bibitem{van-doorn}
+W.~van Doorn, \emph{On the length of an interval that contains distinct
+multiples of the first \(n\) positive integers}, Integers \textbf{26}
+(2026), A7. \href{https://doi.org/10.5281/zenodo.18154085}{doi:10.5281/zenodo.18154085}.
+
+\end{thebibliography}
+\end{document}
