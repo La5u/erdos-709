@@ -1,7 +1,8 @@
-\documentclass[10pt]{amsart}
+\documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[letterpaper,textwidth=6.2in,textheight=8.7in,centering]{geometry}
+\usepackage[letterpaper,margin=1.15in]{geometry}
+\linespread{1.06}
 \usepackage{amssymb}
 \usepackage[hidelinks,pdfusetitle]{hyperref}
 \urlstyle{same}
@@ -321,24 +322,22 @@ This yields \(K<2k\,s^{\delta/4}\le4n^{\delta/2}\), a contradiction for
 large \(n\). Hence \(f(n)\le\lceil n^\delta\rceil\) eventually for every
 \(0<\delta<1\), which proves Theorem~\ref{thm:kakeya}.
 
-\section{Lean formalization}
+\section{Formalization}
 
-The Lean~4 (v4.36.0) file \texttt{lean/Erdos709.lean} formalizes the finite
-matching bound of Theorem~\ref{thm:upper} assuming an upper bound \(G\) on the
-normalized GCD sums, using the explicit majorant
-\(G(1+2\sqrt{\lceil\log_4 n\rceil})^2\) from Lemma~\ref{lem:spectral} (with
-internal constants \(2\) and \(p\ge\tfrac38 sL^2\) in place of \(\sqrt2\) and
-\(sL^2/4\), giving the same \(2^{24}\sqrt2\) in
-Proposition~\ref{prop:midpoint}). It compiles with zero \texttt{sorry} and
-standard axioms only (\texttt{propext}, \texttt{Classical.choice},
-\texttt{Quot.sound}). Outside its scope are the Bondarenko--Seip asymptotic,
-the true \(\Lambda_n\), the defined function \(f(n)\), general \(\alpha,M\) in
-Theorem~\ref{thm:energy}, and Theorem~\ref{thm:kakeya}.
+A Lean~4 (v4.36.0) formalization of the finite matching bound in
+Theorem~\ref{thm:upper} is available in \texttt{lean/Erdos709.lean}.
+Assuming an upper bound \(G\) on the normalized GCD sums, it verifies the
+matching multiplier in terms of the explicit spectral majorant
+\(G(1+2\sqrt{\lceil\log_4 n\rceil})^2\) from Lemma~\ref{lem:spectral}
+(using internal constants \(2\) and \(p\ge\tfrac38 sL^2\) in place of
+\(\sqrt2\) and \(sL^2/4\), giving the same bound \(2^{24}\sqrt2\) in
+Proposition~\ref{prop:midpoint}). The Bondarenko--Seip asymptotic, the
+true spectral norm \(\Lambda_n\), the general form of
+Theorem~\ref{thm:energy}, and Theorem~\ref{thm:kakeya} are not formalized.
 
-\section*{Acknowledgment}
-AI tools, including OpenAI Codex and Anthropic Claude, assisted with
-mathematical exploration, proof development, the Lean formalization,
-and preparation of the manuscript.
+\section*{Acknowledgments}
+AI tools (OpenAI Codex and Anthropic Claude) were used in exploring the
+proofs, writing the Lean~4 formalization, and preparing the manuscript.
 
 \begin{thebibliography}{9}
 
